@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyOrder Delivery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-area">
+                <h1>EasyOrder <i class="fa-solid fa-burger" style="color:#EA1D2C"></i></h1>
+                <span id="status-loja" class="badge">Aberto</span>
+            </div>
+            <div class="info-loja"><small>Horário: 18h às 23h</small></div>
+        </div>
+    </header>
+
+    <nav class="category-nav">
+        <button class="cat-btn active" onclick="renderMenu('todos', this)">Tudo</button>
+        <button class="cat-btn" onclick="renderMenu('lanches', this)">🍔 Lanches</button>
+        <button class="cat-btn" onclick="renderMenu('pizzas', this)">🍕 Pizzas</button>
+        <button class="cat-btn" onclick="renderMenu('porcoes', this)">🍟 Porções</button>
+        <button class="cat-btn" onclick="renderMenu('bebidas', this)">🥤 Bebidas</button>
+    </nav>
+
+    <main class="container">
+        <div id="menu-grid" class="menu-grid"></div>
+    </main>
+
+    <div id="sticky-cart" class="sticky-cart" onclick="toggleCart()">
+        <div style="display:flex; align-items:center">
+            <i class="fa-solid fa-bag-shopping"></i> <span id="cart-count">0</span>
+        </div>
+        <div style="font-weight:800" id="cart-total-float">R$ 0,00</div>
+    </div>
+
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px">
+                <h2>Sacola</h2>
+                <button onclick="toggleCart()" style="border:none; background:none; font-size:1.5rem">X</button>
+            </div>
+            <div id="cart-items"></div>
+            
+            <div class="checkout-section" style="margin-top:20px">
+                <h3>Entrega</h3>
+                <input type="text" id="client-name" placeholder="Seu Nome" class="big-input">
+                <input type="tel" id="client-phone" placeholder="WhatsApp (DDD)" class="big-input">
+                <input type="text" id="address-street" placeholder="Endereço Completo" class="big-input">
+                
+                <h3>Pagamento</h3>
+                <select id="payment-method" class="big-select">
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão">Cartão</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+
+                <div style="background:white; padding:15px; border-radius:10px; margin-top:10px; display:flex; justify-content:space-between; font-weight:bold; font-size:1.2rem">
+                    <span>Total</span> <span id="modal-total">R$ 0,00</span>
+                </div>
+                
+                <button class="btn-finalize" onclick="finalizeOrder()">Enviar Pedido 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>

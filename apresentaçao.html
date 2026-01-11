@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyOrder - Plataforma Premium de Delivery</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* === CONFIGURAÇÕES GERAIS (DARK MODE + VERMELHO EASYORDER) === */
+        :root {
+            --primary: #EA1D2C;      /* Vermelho Vibrante EasyOrder */
+            --primary-glow: rgba(234, 29, 44, 0.5);
+            --primary-dark: #b90e1b;
+            
+            --bg-body: #0b0e14;      /* Preto Profundo (quase azulado) */
+            --bg-card: #151a23;      /* Cinza Escuro para Cartões */
+            --bg-input: #0f1218;
+            
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            
+            --gradient-red: linear-gradient(135deg, #EA1D2C 0%, #ff4757 100%);
+            --shadow-red: 0 10px 40px -10px rgba(234, 29, 44, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* === ANIMAÇÕES === */
+        .reveal {
+            opacity: 0; transform: translateY(40px); transition: all 0.8s ease;
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(234, 29, 44, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(234, 29, 44, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(234, 29, 44, 0); }
+        }
+
+        /* === HERO SECTION === */
+        header {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center;
+            position: relative;
+            background: radial-gradient(circle at center, #1a0507 0%, var(--bg-body) 70%);
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* Efeito de Luz Vermelha no Fundo */
+        .bg-glow {
+            position: absolute; width: 600px; height: 600px;
+            background: var(--primary); filter: blur(200px); opacity: 0.15;
+            top: -200px; left: 50%; transform: translateX(-50%); z-index: 0;
+        }
+
+        .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+        .badge {
+            background: rgba(234, 29, 44, 0.1);
+            border: 1px solid rgba(234, 29, 44, 0.3);
+            padding: 8px 20px; border-radius: 50px;
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;
+            color: #ff8088; font-weight: 700;
+            display: inline-block; margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(234, 29, 44, 0.2);
+        }
+
+        h1 {
+            font-size: 4.5rem; font-weight: 800; line-height: 1.1; margin-bottom: 25px;
+            text-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+        @media(max-width:768px){ h1 { font-size: 2.8rem; } }
+
+        .highlight-text { 
+            color: var(--primary); 
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+
+        p.hero-sub {
+            font-size: 1.3rem; color: var(--text-muted); margin-bottom: 40px; 
+            max-width: 700px; margin-left: auto; margin-right: auto;
+        }
+
+        .btn-cta {
+            background: var(--primary);
+            color: white;
+            padding: 20px 50px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex; align-items: center; gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-red);
+            border: none; cursor: pointer;
+        }
+        .btn-cta:hover { 
+            background: white; color: var(--primary);
+            transform: translateY(-5px); 
+            box-shadow: 0 0 50px var(--primary-glow);
+        }
+
+        /* === NICHE TAGS === */
+        .niche-tags {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 30px 0;
+        }
+        .niche-tag {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: #ccc; padding: 10px 20px; border-radius: 50px; font-size: 0.95rem;
+        }
+        .niche-tag i { color: var(--primary); margin-right: 8px;}
+
+        /* === CALCULADORA (PREMIUM DARK) === */
+        .calculator-section {
+            background: #080a0f;
+            padding: 100px 20px;
+            text-align: center;
+            border-top: 1px solid #1f2937;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .calc-box {
+            background: var(--bg-card);
+            max-width: 600px; margin: 40px auto;
+            padding: 50px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .input-group { margin-bottom: 30px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 10px; color: var(--text-muted); font-weight: 600; }
+        .input-money {
+            width: 100%; padding: 15px; font-size: 1.8rem; font-weight: bold;
+            background: var(--bg-input); border: 2px solid #2d3748;
+            color: white; border-radius: 10px; outline: none; transition: 0.3s;
+        }
+        .input-money:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary-glow); }
+
+        .result-box {
+            background: rgba(234, 29, 44, 0.1);
+            border: 1px solid var(--primary);
+            padding: 30px; border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+        .result-val { font-size: 3rem; font-weight: 900; color: #ff4757; text-shadow: 0 0 20px rgba(255, 71, 87, 0.4); }
+
+        /* === SHOWCASE (DARK MODE) === */
+        .demo-section { padding: 100px 20px; background: var(--bg-body); }
+        .device-wrapper {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 60px; align-items: center; margin-top: 60px;
+        }
+
+        /* Mockup Celular */
+        .phone {
+            width: 320px; height: 640px;
+            background: #000; border-radius: 45px; border: 8px solid #222;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 50px rgba(234, 29, 44, 0.1);
+        }
+        .screen {
+            background: #111; width: 100%; height: 100%; padding: 20px; color: white;
+            background-image: linear-gradient(to bottom, #1a0507, #000);
+        }
+        .app-header-red {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; font-weight: bold; font-size: 1.1rem;
+        }
+
+        /* Itens de comida (Dark) */
+        .food-card {
+            display: flex; gap: 15px; align-items: center; margin-bottom: 15px;
+            background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .food-icon {
+            width: 50px; height: 50px; background: #222; border-radius: 8px; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+        }
+        
+        /* Mockup Tablet (Dark) */
+        .tablet {
+            width: 500px; height: 350px;
+            background: #111; border-radius: 20px; border: 12px solid #222;
+            padding: 15px; position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+        .kds-screen {
+            background: #0f1218; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px;
+        }
+        .kds-card {
+            background: #1e293b; padding: 15px; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #e2e8f0;
+            border-radius: 8px; border: 1px solid #334155;
+            animation: popIn 0.5s ease forwards;
+        }
+        .kds-header { color: white; padding: 5px; margin: -15px -15px 10px -15px; font-weight: bold; border-radius: 8px 8px 0 0;}
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* === FEATURES (CARDS ESCUROS) === */
+        .features { padding: 100px 20px; background: #080a0f; }
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px; max-width: 1200px; margin: 0 auto;
+        }
+        .card {
+            background: var(--bg-card);
+            padding: 40px; border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s;
+        }
+        .card:hover { 
+            transform: translateY(-10px); 
+            border-color: var(--primary); 
+            box-shadow: 0 10px 30px rgba(234, 29, 44, 0.1); 
+        }
+        .icon-box {
+            font-size: 2rem; color: var(--primary); margin-bottom: 25px;
+            background: rgba(234, 29, 44, 0.1); width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center; border-radius: 15px;
+            box-shadow: 0 0 20px rgba(234, 29, 44, 0.1);
+        }
+        .card h3 { font-size: 1.4rem; margin-bottom: 15px; color: white;}
+        .card p { color: var(--text-muted); }
+
+        /* === PREÇO (DESTAQUE NEON RED) === */
+        .pricing { padding: 120px 20px; text-align: center; position: relative; }
+        
+        .price-card {
+            background: #151a23;
+            max-width: 550px; margin: 0 auto; padding: 60px; border-radius: 30px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 80px rgba(234, 29, 44, 0.15); /* Glow vermelho */
+            position: relative;
+        }
+        .price-badge-float {
+            position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: white; padding: 10px 30px;
+            border-radius: 50px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+        .price-val { font-size: 4.5rem; font-weight: 900; color: white; margin: 20px 0; line-height: 1; text-shadow: 0 0 30px rgba(255,255,255,0.1);}
+        .old-price { text-decoration: line-through; color: #555; font-size: 1.4rem; font-weight: 600;}
+        .recurrence { color: var(--text-muted); font-size: 1.2rem; }
+
+        .checklist {
+            text-align: left; margin: 40px 0; list-style: none; color: #ccc; font-size: 1.1rem;
+        }
+        .checklist li { margin-bottom: 15px; display: flex; align-items: center; }
+        .checklist i { color: var(--primary); margin-right: 15px; font-size: 1.2rem; }
+
+        footer { text-align: center; padding: 50px; background: #050505; color: #444; font-size: 0.9rem; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="bg-glow"></div>
+
+        <div class="hero-content">
+            <span class="badge">EasyOrder v2.0</span>
+            <h1>
+                O Fim das Taxas Abusivas no <span class="highlight-text">Seu Delivery</span>.
+            </h1>
+            <p class="hero-sub">
+                Tenha sua plataforma própria com a tecnologia das grandes franquias: Pagamento Automático, GPS Inteligente e Zero Taxas.
+            </p>
+            
+            <div class="niche-tags">
+                <span class="niche-tag"><i class="fa-solid fa-pizza-slice"></i> Pizzaria</span>
+                <span class="niche-tag"><i class="fa-solid fa-burger"></i> Hamburgueria</span>
+                <span class="niche-tag"><i class="fa-solid fa-fish-fins"></i> Sushi</span>
+                <span class="niche-tag"><i class="fa-solid fa-bowl-food"></i> Açaí</span>
+            </div>
+            <br>
+            <a href="#calculadora" class="btn-cta">
+                QUERO MINHA PLATAFORMA <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </header>
+
+    <section id="calculadora" class="calculator-section reveal">
+        <h2 style="font-size: 2.5rem; margin-bottom: 20px; color: white;">Quanto você está <span style="color: var(--primary); text-decoration: underline;">perdendo</span>?</h2>
+        <p style="color: var(--text-muted); font-size: 1.2rem;">Veja quanto do seu esforço vira "pedágio" todo mês.</p>
+
+        <div class="calc-box">
+            <div class="input-group">
+                <label>Venda Mensal nos Apps (R$)</label>
+                <input type="number" id="vendaMensal" class="input-money" placeholder="Ex: 25000" onkeyup="calcularPerda()">
+            </div>
+
+            <div id="resultado" class="result-box">
+                <p style="font-weight: bold; color: white;">Você joga no lixo:</p>
+                <div class="result-val" id="valorPerda">R$ 0,00</div>
+                <p style="font-weight: bold; color: white; margin-top: 10px;">Todo mês.</p>
+                <p style="color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-top: 5px;">Isso paga o aluguel da loja ou um carro zero no final do ano.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="demo-section reveal">
+        <div class="hero-content" style="text-align: center; margin-bottom: 40px;">
+            <h2 style="font-size: 2.8rem;">Operação <span class="highlight-text">Automática</span></h2>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">O cliente pede. A cozinha recebe. Você lucra.</p>
+        </div>
+
+        <div class="device-wrapper">
+            <div style="text-align: center;">
+                <h4 style="margin-bottom: 15px; color: #ccc;">1. WebApp do Cliente</h4>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="app-header-red">
+                            <span>EasyDelivery</span> <i class="fa-solid fa-bars"></i>
+                        </div>
+                        
+                        <div style="height:140px; background: #222; background-image: url('https://img.freepik.com/free-photo/delicious-burger-with-fresh-ingredients_23-2150857908.jpg?size=626&ext=jpg'); background-size: cover; border-radius:15px; margin-bottom:25px; position:relative;">
+                            <div style="position:absolute; bottom:10px; left:10px; background:var(--primary); color:white; padding:5px 10px; border-radius:5px; font-size:0.8rem; font-weight:bold;">Oferta do Dia</div>
+                        </div>
+                        
+                        <div class="food-card">
+                            <div class="food-icon"><i class="fa-solid fa-burger"></i></div>
+                            <div style="text-align:left; flex:1;">
+                                <strong>Monster Bacon</strong><br><small style="color:#777;">R$ 38,90</small>
+                            </div>
+                            <button style="background:var(--primary); color:white; border:none; width:30px; height:30px; border-radius:8px;">+</button>
+                        </div>
+                        <div class="food-card">
+                            <div class="food-icon"><i class="fa-solid fa-bottle-water"></i></div>
+                            <div style="text-align:left; flex:1;">
+                                <strong>Coca 2L</strong><br><small style="color:#777;">R$ 14,00</small>
+                            </div>
+                            <button style="background:var(--primary); color:white; border:none; width:30px; height:30px; border-radius:8px;">+</button>
+                        </div>
+
+                        <div style="margin-top: 50px; background:var(--primary); color:white; padding:15px; border-radius:12px; text-align:center; font-weight:800; box-shadow: 0 0 20px rgba(234, 29, 44, 0.4);">
+                            Finalizar (R$ 52,90)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <i class="fa-solid fa-arrow-right-long" style="font-size: 3rem; color: #333;"></i>
+
+            <div style="text-align: center;">
+                <h4 style="margin-bottom: 15px; color: #ccc;">2. Tela KDS (Cozinha)</h4>
+                <div class="tablet">
+                    <div class="kds-screen">
+                        <div class="kds-card" style="border-top: 3px solid #ef4444;">
+                            <div class="kds-header" style="background:#ef4444;">PEDIDO #102</div>
+                            <strong style="font-size: 1.1rem; color: white;">1x Combo Monster</strong><br>
+                            - Sem Picles<br>
+                            - Batata Grande<br><br>
+                            <div style="background:rgba(234, 29, 44, 0.1); color:#ff6b6b; padding:5px; text-align:center; font-weight:bold; border-radius: 5px; border: 1px solid #ff6b6b;">PAGO PIX ✅</div>
+                        </div>
+                        <div class="kds-card" style="border-top: 3px solid #22c55e;">
+                            <div class="kds-header" style="background:#22c55e;">PEDIDO #103</div>
+                            <strong style="font-size: 1.1rem; color: white;">2x Smash Burger</strong><br>
+                            <small>Cliente: Pedro (Novo)</small>
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top:20px; color:var(--text-muted);">*Barulho de campainha ao chegar pedido.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="hero-content" style="text-align: center; margin-bottom: 50px;">
+            <h2 style="font-size: 2.5rem;">Tecnologia de Ponta</h2>
+        </div>
+        <div class="grid">
+            <div class="card reveal">
+                <div class="icon-box"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>Pix Anti-Golpe</h3>
+                <p>O sistema gera o QR Code e verifica no Banco Central se o dinheiro caiu. Nada de print falso.</p>
+            </div>
+            <div class="card reveal">
+                <div class="icon-box"><i class="fa-solid fa-satellite-dish"></i></div>
+                <h3>GPS Inteligente</h3>
+                <p>Calcula a taxa de entrega exata (R$ por KM) e bloqueia bairros fora da área de atuação.</p>
+            </div>
+            <div class="card reveal">
+                <div class="icon-box"><i class="fa-solid fa-user-check"></i></div>
+                <h3>Fidelidade Real</h3>
+                <p>O cliente não precisa digitar o endereço toda vez. Compra em 1 clique = Mais vendas.</p>
+            </div>
+            <div class="card reveal">
+                <div class="icon-box"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                <h3>Gestão na Mão</h3>
+                <p>Mude preços, pause produtos e veja quanto vendeu direto pelo seu celular.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing reveal">
+        <div class="price-card">
+            <span class="price-badge-float">OFERTA DE LANÇAMENTO</span>
+            <h2 style="margin-top: 30px; font-size: 2rem;">Sua Plataforma Própria</h2>
+            <p style="color:var(--text-muted); font-size: 1.1rem;">WebApp + KDS + Painel Admin</p>
+            
+            <div style="margin-top: 40px;">
+                <span class="old-price">De R$ 1.500,00</span>
+                <div class="price-val">R$ 497</div>
+                <div class="recurrence">+ R$ 97,90/mês <small style="color: #666;">(Suporte e Servidor)</small></div>
+            </div>
+
+            <ul class="checklist">
+                <li><i class="fa-solid fa-check"></i> Configuração do Cardápio</li>
+                <li><i class="fa-solid fa-check"></i> Instalação Pix e GPS</li>
+                <li><i class="fa-solid fa-check"></i> Treinamento da Equipe</li>
+                <li style="color: white; font-weight: bold;"><i class="fa-solid fa-check" style="color: #22c55e;"></i> ZERO TAXA POR PEDIDO</li>
+            </ul>
+
+            <a href="https://wa.me/5516996452680" class="btn-cta" style="width: 100%; justify-content: center; font-size: 1.4rem; padding: 25px;">
+                AGENDAR INSTALAÇÃO 🚀
+            </a>
+            <p style="margin-top: 25px; color: var(--text-muted); font-size: 0.9rem;">Garantia de 7 dias: Satisfação total ou dinheiro de volta.</p>
+        </div>
+    </section>
+
+    <footer>
+        <p style="font-weight: 700; color: white; font-size: 1.2rem; margin-bottom: 10px;">H7 LABZ Technology</p>
+        <p>A tecnologia que coloca o lucro no seu bolso. © 2026</p>
+    </footer>
+
+    <script>
+        // 1. Calculadora
+        function calcularPerda() {
+            const venda = document.getElementById('vendaMensal').value;
+            const resultadoBox = document.getElementById('resultado');
+            const valorDisplay = document.getElementById('valorPerda');
+
+            if (venda > 0) {
+                const perda = venda * 0.20; // 20% média
+                
+                valorDisplay.innerText = perda.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                resultadoBox.style.display = 'block';
+                resultadoBox.animate([
+                    { transform: 'scale(0.95)', opacity: 0.5 },
+                    { transform: 'scale(1)', opacity: 1 }
+                ], { duration: 300, easing: 'ease-out' });
+            } else {
+                resultadoBox.style.display = 'none';
+            }
+        }
+
+        // 2. Scroll Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+</body>
+</html>
