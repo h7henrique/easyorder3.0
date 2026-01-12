@@ -3,75 +3,327 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EasyOrder Delivery</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <title>EasyOrder - Cardápio Digital</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
-    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        /* === ESTILOS VISUAIS (CSS) === */
+        :root { --primary: #EA1D2C; --bg: #f4f4f5; --card: #ffffff; --text: #333; --green: #25D366; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 120px; }
+
+        /* Cabeçalho */
+        header { background: #fff; padding: 20px; text-align: center; border-bottom: 4px solid var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1 { margin: 0; font-size: 1.8rem; color: #111; font-weight: 900; }
+        .subtitle { color: #666; font-size: 0.9rem; margin-top: 5px; }
+
+        /* Categorias */
+        .category-scroll { display: flex; gap: 10px; padding: 15px 20px; overflow-x: auto; background: var(--bg); position: sticky; top: 0; z-index: 10; padding-bottom: 15px; }
+        .cat-btn { background: white; border: 1px solid #ddd; padding: 10px 20px; border-radius: 50px; font-weight: 700; white-space: nowrap; cursor: pointer; color: #555; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.05); }
+
+        /* Grade de Produtos */
+        .container { padding: 0 15px; max-width: 1000px; margin: 0 auto; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
+
+        /* Cartão do Produto */
+        .product-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; border: 1px solid #eee; display: flex; flex-direction: column; }
+        .card-img { width: 100%; height: 140px; object-fit: cover; background: #ddd; }
+        .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .card-body h3 { font-size: 1rem; margin-bottom: 5px; color: #111; font-weight: 800; line-height: 1.2; }
+        .card-body p { font-size: 0.75rem; color: #666; margin-bottom: 15px; line-height: 1.4; flex-grow: 1; }
+        
+        .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .price { font-size: 1.1rem; font-weight: 900; color: var(--primary); }
+        .btn-add { width: 35px; height: 35px; border-radius: 50%; border: none; background: var(--primary); color: white; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(234, 29, 44, 0.3); }
+        .btn-add:active { transform: scale(0.9); }
+
+        /* Barra de Carrinho Flutuante */
+        .float-cart { position: fixed; bottom: 20px; left: 20px; right: 20px; background: var(--primary); color: white; padding: 15px 25px; border-radius: 50px; display: none; justify-content: space-between; align-items: center; cursor: pointer; z-index: 100; box-shadow: 0 10px 25px rgba(234, 29, 44, 0.4); animation: popup 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 500px; margin: 0 auto; }
+        @keyframes popup { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Modal de Finalização */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; display: none; justify-content: center; align-items: flex-end; backdrop-filter: blur(3px); }
+        .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 25px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        /* Formulário */
+        label { font-size: 0.85rem; font-weight: 700; color: #444; margin-top: 15px; display: block; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; background: #f9f9f9; outline: none; }
+        input:focus { border-color: var(--primary); background: white; }
+
+        .btn-gps-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .btn-loc { padding: 12px; background: white; border: 1px solid #ddd; border-radius: 10px; font-weight: 700; color: #555; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.8rem; }
+        .btn-loc.gps { background: #e0f2fe; border-color: #bae6fd; color: #0284c7; }
+
+        .btn-finalizar { width: 100%; background: var(--green); color: white; border: none; padding: 18px; border-radius: 12px; font-weight: 900; font-size: 1.1rem; margin-top: 25px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .hidden { display: none; }
+        .row { display: flex; gap: 10px; }
+    </style>
 </head>
 <body>
+
     <header>
-        <div class="header-content">
-            <div class="logo-area">
-                <h1>EasyOrder <i class="fa-solid fa-burger" style="color:#EA1D2C"></i></h1>
-                <span id="status-loja" class="badge">Aberto</span>
-            </div>
-            <div class="info-loja"><small>Horário: 18h às 23h</small></div>
-        </div>
+        <h1>🍔 EasyOrder</h1>
+        <div class="subtitle">Soluçoes para delivery</div>
     </header>
 
-    <nav class="category-nav">
-        <button class="cat-btn active" onclick="renderMenu('todos', this)">Tudo</button>
-        <button class="cat-btn" onclick="renderMenu('lanches', this)">🍔 Lanches</button>
-        <button class="cat-btn" onclick="renderMenu('pizzas', this)">🍕 Pizzas</button>
-        <button class="cat-btn" onclick="renderMenu('porcoes', this)">🍟 Porções</button>
-        <button class="cat-btn" onclick="renderMenu('bebidas', this)">🥤 Bebidas</button>
-    </nav>
-
-    <main class="container">
-        <div id="menu-grid" class="menu-grid"></div>
-    </main>
-
-    <div id="sticky-cart" class="sticky-cart" onclick="toggleCart()">
-        <div style="display:flex; align-items:center">
-            <i class="fa-solid fa-bag-shopping"></i> <span id="cart-count">0</span>
-        </div>
-        <div style="font-weight:800" id="cart-total-float">R$ 0,00</div>
+    <div class="category-scroll">
+        <button class="cat-btn active" onclick="renderMenu('todos')">Todos</button>
+        <button class="cat-btn" onclick="renderMenu('lanches')">Lanches</button>
+        <button class="cat-btn" onclick="renderMenu('bebidas')">Bebidas</button>
     </div>
 
-    <div id="cart-modal" class="modal-overlay">
+    <div class="container">
+        <div id="menu-grid" class="menu-grid">
+            <p style="text-align:center; width:100%; padding:20px;">Carregando cardápio...</p>
+        </div>
+    </div>
+
+    <div id="float-cart" class="float-cart" onclick="toggleModal()">
+        <div style="font-weight:700">
+            <i class="fa-solid fa-bag-shopping"></i> <span id="cart-count">0</span> itens
+        </div>
+        <div style="font-weight:900; font-size:1.1rem">
+            <span id="cart-total">R$ 0,00</span> <i class="fa-solid fa-chevron-right" style="font-size:0.8rem; margin-left:5px"></i>
+        </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
         <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; margin-bottom:20px">
-                <h2>Sacola</h2>
-                <button onclick="toggleCart()" style="border:none; background:none; font-size:1.5rem">X</button>
+            <div style="display:flex; justify-content:space-between; align-items:center">
+                <h2>Finalizar Pedido</h2>
+                <button onclick="toggleModal()" style="background:none; border:none; font-size:1.5rem; color:#999">&times;</button>
             </div>
-            <div id="cart-items"></div>
-            
-            <div class="checkout-section" style="margin-top:20px">
-                <h3>Entrega</h3>
-                <input type="text" id="client-name" placeholder="Seu Nome" class="big-input">
-                <input type="tel" id="client-phone" placeholder="WhatsApp (DDD)" class="big-input">
-                <input type="text" id="address-street" placeholder="Endereço Completo" class="big-input">
-                
-                <h3>Pagamento</h3>
-                <select id="payment-method" class="big-select">
-                    <option value="Pix">Pix</option>
-                    <option value="Cartão">Cartão</option>
-                    <option value="Dinheiro">Dinheiro</option>
-                </select>
 
-                <div style="background:white; padding:15px; border-radius:10px; margin-top:10px; display:flex; justify-content:space-between; font-weight:bold; font-size:1.2rem">
-                    <span>Total</span> <span id="modal-total">R$ 0,00</span>
-                </div>
-                
-                <button class="btn-finalize" onclick="finalizeOrder()">Enviar Pedido 🚀</button>
+            <div id="cart-items" style="background:#f8f8f8; padding:15px; border-radius:10px; margin-top:15px; max-height:150px; overflow-y:auto; font-size:0.9rem;"></div>
+            <div style="text-align:right; font-weight:900; font-size:1.2rem; margin-top:10px; color:var(--primary)">
+                Total: <span id="modal-total">R$ 0,00</span>
             </div>
+
+            <label>Seu Nome</label>
+            <input type="text" id="nome" placeholder="Ex: João">
+
+            <label>WhatsApp</label>
+            <input type="tel" id="zap" placeholder="(DDD) 99999-9999">
+
+            <label>Endereço de Entrega</label>
+            <div class="btn-gps-group">
+                <button class="btn-loc gps" onclick="usarGPS()" id="btn-gps">
+                    <i class="fa-solid fa-location-crosshairs"></i> USAR GPS
+                </button>
+                <button class="btn-loc" onclick="mostrarCep()">
+                    <i class="fa-solid fa-map"></i> DIGITAR CEP
+                </button>
+            </div>
+
+            <div id="area-cep" class="hidden" style="margin-top:10px">
+                <input type="tel" id="cep" placeholder="CEP (apenas números)" onblur="buscarCep(this.value)">
+            </div>
+
+            <div class="row" style="margin-top:10px">
+                <input type="text" id="rua" placeholder="Rua" readonly style="flex:2">
+                <input type="tel" id="numero" placeholder="Nº" style="flex:1">
+            </div>
+            <input type="text" id="bairro" placeholder="Bairro" readonly style="margin-top:10px">
+            <input type="text" id="comp" placeholder="Complemento (Opcional)" style="margin-top:10px">
+
+            <label>Pagamento</label>
+            <select id="pgto">
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="PIX">PIX</option>
+                <option value="Cartão">Cartão</option>
+            </select>
+
+            <button class="btn-finalizar" onclick="enviarZap()">ENVIAR PEDIDO 🚀</button>
         </div>
     </div>
 
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js"></script>
+    <script>
+        // 1. DADOS DO CARDÁPIO DUDA LANCHES
+        const MENU = [
+            { id: 1, name: "Hot Dog Simples", cat: "lanches", price: 17.00, desc: "Pão, 2 salsichas, batata palha, milho, presunto, mussarela e molho.", img: "https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=400" },
+            { id: 2, name: "Hot Dog Especial", cat: "lanches", price: 21.00, desc: "Completo + bacon, requeijão, tomate, cebola.", img: "https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=400" },
+            { id: 3, name: "Hot Dog Doritos", cat: "lanches", price: 25.00, desc: "Com Doritos Crocante e Cheddar.", img: "https://images.unsplash.com/photo-1627054249763-838e4a778c18?w=400" },
+            { id: 4, name: "X-Burguer", cat: "lanches", price: 20.00, desc: "Pão, hambúrguer, presunto, queijo, requeijão e molho.", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" },
+            { id: 5, name: "X-Salada", cat: "lanches", price: 24.00, desc: "Clássico com salada fresca e bacon.", img: "https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400" },
+            { id: 6, name: "X-Salada Duplo", cat: "lanches", price: 29.00, desc: "O dobro de carne para muita fome.", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400" },
+            { id: 7, name: "X-Tudo", cat: "lanches", price: 30.00, desc: "Tem de tudo: ovo, salsicha, bacon e salada.", img: "https://images.unsplash.com/photo-1607013251379-e6eecfffe234?w=400" },
+            { id: 8, name: "X-Bacon", cat: "lanches", price: 35.00, desc: "Muito bacon crocante.", img: "https://images.unsplash.com/photo-1619250907577-628d3eb84e56?w=400" },
+            { id: 9, name: "X-Frango", cat: "lanches", price: 32.00, desc: "Filé de frango grelhado e suculento.", img: "https://images.unsplash.com/photo-1615557960916-5f4791effe9d?w=400" },
+            { id: 10, name: "X-Egg", cat: "lanches", price: 28.00, desc: "Hambúrguer com ovo e salada.", img: "https://images.unsplash.com/photo-1551616010-0985558d799d?w=400" },
+            { id: 11, name: "X-Contra Filé", cat: "lanches", price: 44.00, desc: "O patrão: Contra filé macio e completo.", img: "https://images.unsplash.com/photo-1605789538467-f715d58e03f9?w=400" },
+            { id: 20, name: "Coca-Cola 2L", cat: "bebidas", price: 14.00, desc: "Gelada", img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400" },
+            { id: 21, name: "Guaraná 2L", cat: "bebidas", price: 12.00, desc: "Gelada", img: "https://images.unsplash.com/photo-1624517452488-04869289c4ca?w=400" }
+        ];
+
+        // 2. CONFIGURAÇÃO SUPABASE
+        const SUPABASE_URL = 'https://tyokrmmtluixdosmmygf.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_xm_hnVYyfmh4mONa2Hy-7A_3M9M0ftf';
+        let db = null;
+        
+        try {
+            db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        } catch (e) { console.error("Erro ao iniciar Supabase", e); }
+
+        let cart = [];
+
+        // 3. INICIAR
+        window.onload = () => renderMenu('todos');
+
+        // 4. FUNÇÕES
+        function renderMenu(cat) {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+            
+            // Botões ativos
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText.toLowerCase().includes(cat) || (cat==='todos' && btn.innerText==='Todos')) btn.classList.add('active');
+            });
+
+            // Filtro
+            const items = cat === 'todos' ? MENU : MENU.filter(i => i.cat === cat);
+
+            if(items.length === 0) {
+                grid.innerHTML = '<div style="padding:20px; text-align:center; width:100%">Sem produtos aqui.</div>'; 
+                return;
+            }
+
+            items.forEach(item => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <img src="${item.img}" class="card-img" loading="lazy">
+                        <div class="card-body">
+                            <h3>${item.name}</h3>
+                            <p>${item.desc}</p>
+                            <div class="price-row">
+                                <span class="price">R$ ${item.price.toFixed(2)}</span>
+                                <button class="btn-add" onclick="add(${item.id})">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function add(id) {
+            const item = MENU.find(i => i.id === id);
+            const exists = cart.find(i => i.id === id);
+            if(exists) exists.qty++; else cart.push({...item, qty:1});
+            updateCart();
+            
+            // Vibração e Animação
+            if(navigator.vibrate) navigator.vibrate(50);
+            const bar = document.getElementById('float-cart');
+            bar.style.transform = "scale(1.05)";
+            setTimeout(() => bar.style.transform = "scale(1)", 200);
+        }
+
+        function updateCart() {
+            const total = cart.reduce((a,b) => a + (b.price * b.qty), 0);
+            const count = cart.reduce((a,b) => a + b.qty, 0);
+            
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-total').innerText = `R$ ${total.toFixed(2)}`;
+            document.getElementById('modal-total').innerText = `R$ ${total.toFixed(2)}`;
+            
+            document.getElementById('float-cart').style.display = count > 0 ? 'flex' : 'none';
+
+            document.getElementById('cart-items').innerHTML = cart.map(i => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; border-bottom:1px solid #eee; padding-bottom:5px">
+                    <div><b style="color:#EA1D2C">${i.qty}x</b> ${i.name}</div>
+                    <div>R$ ${(i.price * i.qty).toFixed(2)}</div>
+                </div>
+            `).join('');
+        }
+
+        function toggleModal() {
+            const modal = document.getElementById('modal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        // GPS e CEP
+        function mostrarCep() {
+            document.getElementById('area-cep').classList.remove('hidden');
+        }
+
+        function usarGPS() {
+            const btn = document.getElementById('btn-gps');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ...';
+
+            if(!navigator.geolocation) return alert('GPS não suportado');
+
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const { latitude: lat, longitude: lon } = pos.coords;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+                    const data = await res.json();
+                    if(data.address) {
+                        document.getElementById('rua').value = data.address.road || '';
+                        document.getElementById('bairro').value = data.address.suburb || '';
+                        document.getElementById('numero').focus();
+                        document.getElementById('area-cep').classList.add('hidden');
+                    }
+                } catch(e) { alert('Erro GPS. Use o CEP.'); }
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Achei!';
+                setTimeout(()=>btn.innerHTML=originalText, 2000);
+            });
+        }
+
+        async function buscarCep(cep) {
+            cep = cep.replace(/\D/g, '');
+            if(cep.length === 8) {
+                try {
+                    const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                    const data = await res.json();
+                    if(!data.erro) {
+                        document.getElementById('rua').value = data.logradouro;
+                        document.getElementById('bairro').value = data.bairro;
+                        document.getElementById('numero').focus();
+                    }
+                } catch(e) {}
+            }
+        }
+
+        // ENVIAR
+        async function enviarZap() {
+            const nome = document.getElementById('nome').value;
+            const zap = document.getElementById('zap').value;
+            const rua = document.getElementById('rua').value;
+            const num = document.getElementById('numero').value;
+            const total = cart.reduce((a,b) => a + (b.price * b.qty), 0);
+
+            if(!nome || !rua || !num) return alert('Preencha os dados!');
+
+            const btn = document.querySelector('.btn-finalizar');
+            btn.innerHTML = 'Enviando...';
+            btn.disabled = true;
+
+            const fullAddress = `${rua}, ${num} - ${document.getElementById('bairro').value}`;
+
+            if(db) {
+                const { error } = await db.from('pedidos').insert({
+                    cliente_nome: nome,
+                    cliente_zap: zap,
+                    endereco: fullAddress,
+                    itens: cart,
+                    total: total,
+                    metodo_pag: document.getElementById('pgto').value,
+                    status: 'pendente'
+                });
+                if(error) alert('Erro ao enviar pedido.');
+                else {
+                    alert('Pedido Enviado! 🚀');
+                    location.reload();
+                }
+            }
+        }
+    </script>
 </body>
 </html>
